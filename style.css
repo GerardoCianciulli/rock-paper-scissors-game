@@ -1,4 +1,29 @@
+/* ==========================================================================
+   Rock Paper Scissors Lizard Spock: styles
+
+   Mobile first: the base styles target small screens, and the media query
+   at the bottom changes the layout for screens 725px and wider.
+   (Keep that breakpoint in sync with DESKTOP_BREAKPOINT in js/config.js.)
+
+   Contents
+     1. Design tokens
+     2. Base elements
+     3. Header & score
+     4. Gesture button (shared component)
+     5. Game board
+     6. Results panels
+     7. Rules button & modal
+     8. Utilities
+     9. Footer
+    10. Desktop layout
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+
 :root {
+  /* Gesture colours: a fill and a darker "shadow" for the 3D edge */
   --clr-yellow-shadow: hsl(39, 89%, 49%);
   --clr-yellow: hsl(40, 84%, 53%);
   --clr-blue-shadow: hsl(230, 89%, 62%);
@@ -10,8 +35,12 @@
   --clr-cyan-shadow: hsl(189, 59%, 53%);
   --clr-cyan: hsl(189, 58%, 57%);
 
+  /* Text */
   --clr-dark-text: hsl(229, 25%, 31%);
   --clr-blue-text: hsl(229, 64%, 46%);
+
+  /* Only the raw H, S, L values, so they can be used with any opacity:
+     hsl(var(--clr-header-outline)) or hsla(var(--clr-header-outline), 0.25) */
   --clr-header-outline: 217, 16%, 45%;
 
   --clr-background: radial-gradient(
@@ -20,10 +49,16 @@
     hsl(237, 49%, 15%)
   );
 
+  /* Font weights (Barlow Semi Condensed is loaded at 600 and 700) */
   --fw-semi-bold: 600;
   --fw-bold: 700;
 }
 
+/* --------------------------------------------------------------------------
+   2. Base elements
+   -------------------------------------------------------------------------- */
+
+/* Page grid: header / game area / footer */
 body {
   font-family: "Barlow Semi Condensed", sans-serif;
   background-image: var(--clr-background);
@@ -34,53 +69,173 @@ body {
   grid-template-rows: 10.375rem auto 7.5rem;
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  border-radius: 0.3125rem;
-  border: 0.1875rem solid hsl(var(--clr-header-outline));
-  width: 19.4375rem;
-  height: 6rem;
-  align-items: center;
-  margin: 2rem auto;
-}
-
 h1 {
-  width: min-content;
+  width: min-content; /* makes the title wrap one word per line */
   font-size: 0.6875rem;
   line-height: 0.6rem;
   margin-left: 1.5rem;
   text-transform: uppercase;
 }
 
-#score {
-  width: 5rem;
-  height: 4.5rem;
-  border-radius: 0.25rem;
-  background-color: white;
-  color: var(--clr-blue-text);
-  margin-right: 0.875rem;
+/* Rules modal heading */
+h2 {
+  color: var(--clr-dark-text);
+  margin: unset;
+  text-transform: uppercase;
+  font-size: 2rem;
+  font-weight: var(--fw-bold);
+  line-height: 2rem;
+}
+
+/* "You picked" / "The house picked" labels */
+h3 {
+  text-transform: uppercase;
+  font-size: 0.9375rem;
+  line-height: 2rem;
+  margin: unset;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   3. Header & score
+   -------------------------------------------------------------------------- */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 19.4375rem;
+  height: 6rem;
+  margin: 2rem auto;
+  border: 0.1875rem solid hsl(var(--clr-header-outline));
+  border-radius: 0.3125rem;
+}
+
+/* White box holding the score */
+.score {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 5rem;
+  height: 4.5rem;
+  margin-right: 0.875rem;
+  border-radius: 0.25rem;
+  background-color: white;
+  color: var(--clr-blue-text);
 }
 
-#score > p {
-  width: min-content;
+/* The "Score" label */
+.score > p {
+  width: min-content; /* puts the number on its own line under the label */
   text-align: center;
   font-size: 0.625rem;
   text-transform: uppercase;
   font-weight: var(--fw-semi-bold);
 }
 
-#score > p > span {
+/* The number */
+.score > p > span {
   font-size: 2.5rem;
   line-height: 2.5rem;
   color: var(--clr-dark-text);
   font-weight: var(--fw-bold);
 }
 
-#pentagon {
+/* --------------------------------------------------------------------------
+   4. Gesture button (shared component)
+
+   Markup (built by js/components/gesture.js):
+     <div class="button rock">        coloured outer ring
+       <div><svg>…</svg></div>        white inner disc with the icon
+     </div>
+
+   Each gesture class only sets two custom properties, and one shared rule
+   uses them. To add a gesture, add one line here.
+   -------------------------------------------------------------------------- */
+
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 6rem;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+/* White inner disc with an inset shadow along the top */
+.button > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.625rem;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: inset 0 0.3125rem hsla(var(--clr-header-outline), 0.25);
+}
+
+/* Colour of each gesture */
+.rock {
+  --gesture-color: var(--clr-red);
+  --gesture-shadow: var(--clr-red-shadow);
+}
+.paper {
+  --gesture-color: var(--clr-blue);
+  --gesture-shadow: var(--clr-blue-shadow);
+}
+.scissors {
+  --gesture-color: var(--clr-yellow);
+  --gesture-shadow: var(--clr-yellow-shadow);
+}
+.lizard {
+  --gesture-color: var(--clr-purple);
+  --gesture-shadow: var(--clr-purple-shadow);
+}
+.spock {
+  --gesture-color: var(--clr-cyan);
+  --gesture-shadow: var(--clr-cyan-shadow);
+}
+
+/* Fill plus a darker lower edge that gives the 3D look */
+.rock,
+.paper,
+.scissors,
+.lizard,
+.spock {
+  background-color: var(--gesture-color);
+  box-shadow:
+    0 0.3125rem hsl(0, 0%, 0%, 0.25),
+    0 0.3125rem var(--gesture-shadow);
+}
+
+/* The winning pick gets three faint rings around it.
+   Must come after the rule above so its box-shadow wins. */
+.winner {
+  box-shadow:
+    0 0.3125rem hsl(0, 0%, 0%, 0.25),
+    0 0.3125rem var(--gesture-shadow),
+    0 0 0 1.25rem rgba(255, 255, 255, 8%),
+    0 0 0 3.125rem rgba(255, 255, 255, 4%),
+    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
+}
+
+/* --------------------------------------------------------------------------
+   5. Game board: the pentagon with the five gesture buttons around it
+   -------------------------------------------------------------------------- */
+
+#gestures {
+  position: relative;
+  height: calc(100vh - 18rem);
+  min-height: 20.625rem;
+}
+
+/* Background pentagon, centred on the board */
+.pentagon {
   z-index: -1;
   position: absolute;
   left: 50%;
@@ -89,188 +244,77 @@ h1 {
   width: 14.1875rem;
 }
 
-.button {
-  border-radius: 50%;
-  width: 6rem;
-  aspect-ratio: 1/1;
-  border-color: transparent;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
+/* Each button is centred on its left/top point (set by id below) */
+#gestures > .button {
+  position: absolute;
+  transform: translate(-50%, -50%);
 }
 
-.button > div {
-  width: 4.625rem;
-  aspect-ratio: 1/1;
-  background-color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 0.3125rem hsla(var(--clr-header-outline), 0.25);
-}
-
-#gestures {
-  position: relative;
-  height: calc(100vh - 18rem);
-  min-height: 20.625rem;
-}
-
+/* Board icons are drawn smaller than in the results */
 #gestures > .button > div > svg {
   transform: scale(0.65);
 }
 
-#rock {
-  position: absolute;
-  left: calc(50% + 4.375rem);
-  top: calc(50% + 7.1875rem);
-  transform: translate(-50%, -50%);
-}
-
-.rock {
-  background-color: var(--clr-red);
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-red-shadow);
-}
-
-.rock-winner {
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-red-shadow),
-    0 0 0 1.25rem rgba(255, 255, 255, 8%),
-    0 0 0 3.125rem rgba(255, 255, 255, 4%),
-    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
+/* Button positions, measured from the centre of the board.
+   Clockwise from the top: scissors, paper, rock, lizard, spock. */
+#scissors {
+  left: 50%;
+  top: calc(50% - 7.1875rem);
 }
 
 #paper {
-  position: absolute;
   left: calc(50% + 7.1875rem);
   top: calc(50% - 1.25rem);
-  transform: translate(-50%, -50%);
 }
 
-.paper {
-  background-color: var(--clr-blue);
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-blue-shadow);
-}
-
-.paper-winner {
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-blue-shadow),
-    0 0 0 1.25rem rgba(255, 255, 255, 8%),
-    0 0 0 3.125rem rgba(255, 255, 255, 4%),
-    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
-}
-
-#scissors {
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 7.1875rem);
-  transform: translate(-50%, -50%);
-}
-
-.scissors {
-  background-color: var(--clr-yellow);
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-yellow-shadow);
-}
-
-.scissors-winner {
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-yellow-shadow),
-    0 0 0 1.25rem rgba(255, 255, 255, 8%),
-    0 0 0 3.125rem rgba(255, 255, 255, 4%),
-    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
+#rock {
+  left: calc(50% + 4.375rem);
+  top: calc(50% + 7.1875rem);
 }
 
 #lizard {
-  position: absolute;
   left: calc(50% - 4.375rem);
   top: calc(50% + 7.1875rem);
-  transform: translate(-50%, -50%);
-}
-
-.lizard {
-  background-color: var(--clr-purple);
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-purple-shadow);
-}
-
-.lizard-winner {
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-purple-shadow),
-    0 0 0 1.25rem rgba(255, 255, 255, 8%),
-    0 0 0 3.125rem rgba(255, 255, 255, 4%),
-    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
 }
 
 #spock {
-  position: absolute;
   left: calc(50% - 7.1875rem);
   top: calc(50% - 1.25rem);
-  transform: translate(-50%, -50%);
 }
 
-.spock {
-  background-color: var(--clr-cyan);
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-cyan-shadow);
-}
+/* --------------------------------------------------------------------------
+   6. Results panels: "You picked" vs "The house picked"
+   -------------------------------------------------------------------------- */
 
-.spock-winner {
-  box-shadow:
-    0 0.3125rem hsl(0, 0%, 0%, 0.25),
-    0 0.3125rem var(--clr-cyan-shadow),
-    0 0 0 1.25rem rgba(255, 255, 255, 8%),
-    0 0 0 3.125rem rgba(255, 255, 255, 4%),
-    0 0 0 5.3125rem rgba(255, 255, 255, 2%);
-}
-
-#mobile-results {
+/* Mobile: both picks on one row, outcome and "Play again" underneath */
+.mobile-results {
+  flex-direction: column;
   width: calc(100% - 2.875rem);
   height: 23.4375rem;
-  flex-direction: column;
   margin: 6.25rem auto 0;
 }
 
-#mobile-results > div:first-child {
-  height: 11.375rem;
+.mobile-results > div:first-child {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  height: 11.375rem;
 }
 
+/* One column per side: label and pick */
 .player,
 .house {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  flex-direction: column;
   width: 9rem;
 }
 
+/* Bigger buttons that can't be clicked */
 .player > .button,
 .house > .button {
   width: 8.125rem;
-  cursor: unset;
-}
-
-.house > .button-preview {
-  width: 6.875rem;
-  aspect-ratio: 1 / 1;
-  background-color: var(--clr-dark-text);
-  border-radius: 50%;
-  margin: 0.625rem;
   cursor: unset;
 }
 
@@ -279,18 +323,20 @@ h1 {
   width: 6.25rem;
 }
 
-h3 {
-  text-transform: uppercase;
-  font-size: 0.9375rem;
-  line-height: 2rem;
-  margin: unset;
+/* Dark empty circle shown until the house makes its pick.
+   Must come after the .house > .button rule so its width wins. */
+.house > .button-preview {
+  width: 6.875rem;
+  margin: 0.625rem;
+  background-color: var(--clr-dark-text);
 }
 
+/* "You win" / "You lose" and the "Play again" button */
 .play-again {
-  margin: auto;
   flex-direction: column;
-  margin-top: 3.875rem;
   align-items: center;
+  margin: auto;
+  margin-top: 3.875rem;
 }
 
 .play-again > p {
@@ -303,35 +349,36 @@ h3 {
 .play-again > button {
   width: 13.75rem;
   height: 3rem;
-  border-radius: 0.5rem;
   margin-top: 1rem;
-}
-
-button {
-  cursor: pointer;
-}
-
-#rules-container {
-  display: flex;
-}
-
-#rules-btn {
   border-radius: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. Rules button & modal
+   -------------------------------------------------------------------------- */
+
+.rules-container {
+  display: flex;
+  position: absolute;
+  bottom: 5rem;
+  width: 100%;
+}
+
+.rules-btn {
   width: 8rem;
   height: 2.5rem;
-  color: white;
+  margin: auto;
   border: 0.0625rem solid white;
+  border-radius: 0.5rem;
   background-color: transparent;
-  text-transform: uppercase;
+  color: white;
   font-size: 1rem;
   font-weight: var(--fw-semi-bold);
-  margin: auto;
+  text-transform: uppercase;
 }
 
+/* Mobile: the rules fill the whole screen */
 #mobile-rules {
-  width: 100%;
-  height: 100vh;
-  background-color: white;
   z-index: 2;
   position: absolute;
   left: 50%;
@@ -340,29 +387,29 @@ button {
   flex-direction: column;
   justify-content: start;
   align-items: center;
+  width: 100%;
+  height: 100vh;
+  background-color: white;
 }
 
+/* Title at the top, diagram in the middle, close button at the bottom */
 #mobile-rules > div {
   display: flex;
-  justify-content: space-between;
   flex-direction: column;
-  height: 100%;
+  justify-content: space-between;
   align-items: center;
+  height: 100%;
   padding: 5.9375rem 0 4.0625rem;
 }
 
-h2 {
-  color: var(--clr-dark-text);
-  margin: unset;
-  text-transform: uppercase;
-  font-size: 2rem;
-  font-weight: var(--fw-bold);
-  line-height: 2rem;
-}
-
+/* Removes the close button's own box so only the X icon shows */
 .close {
   display: contents;
 }
+
+/* --------------------------------------------------------------------------
+   8. Utilities: switched on and off by js/helpers.js
+   -------------------------------------------------------------------------- */
 
 .hide {
   display: none;
@@ -372,29 +419,40 @@ h2 {
   display: flex;
 }
 
+/* --------------------------------------------------------------------------
+   9. Footer
+   -------------------------------------------------------------------------- */
+
 .attribution {
-  font-size: 0.6875rem;
-  text-align: center;
-  width: 100%;
   position: absolute;
   bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
+  width: 100%;
   color: white;
+  font-size: 0.6875rem;
+  text-align: center;
 }
 
 .attribution a {
-  color: var(--divider-grey);
+  color: inherit;
   font-size: 0.75rem;
+  font-weight: var(--fw-bold);
   text-align: center;
   text-decoration: none;
-  font-weight: 700;
 }
 
-@media (min-width: 45.3125rem) {
+/* --------------------------------------------------------------------------
+   10. Desktop layout (725px and wider)
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 725px) {
+  /* ----- Base & header ----- */
+
   body {
     grid-template-rows: 13.75rem auto 5rem;
   }
+
   header {
     width: 43.75rem;
     height: 9.375rem;
@@ -406,33 +464,49 @@ h2 {
     margin-left: 2rem;
   }
 
-  #score {
+  h3 {
+    font-size: 1.5rem;
+  }
+
+  .score {
     width: 9.375rem;
     height: 7.125rem;
     margin-right: 1.5rem;
   }
 
-  #score > p {
+  .score > p {
     font-size: 1rem;
   }
 
-  #score > p > span {
+  .score > p > span {
     font-size: 4rem;
     line-height: 4rem;
   }
+
+  /* ----- Game board ----- */
 
   #gestures {
     height: calc(100vh - 18.75rem);
     min-height: 30.75rem;
   }
 
-  #pentagon {
+  .pentagon {
     width: 21.5625rem;
   }
 
+  /* Bigger board buttons */
   #gestures > .button {
     transform-origin: left;
     transform: scale(1.5) translate(-50%, -50%);
+  }
+
+  /* Buttons move further from the centre (unchanged values stay as on mobile) */
+  #scissors {
+    top: calc(50% - 9.375rem);
+  }
+
+  #paper {
+    left: calc(50% + 9.375rem);
   }
 
   #rock {
@@ -440,33 +514,23 @@ h2 {
     top: calc(50% + 10.9375rem);
   }
 
-  #paper {
-    left: calc(50% + 9.375rem);
-  }
-
-  #scissors {
-    top: calc(50% - 9.375rem);
-  }
-
   #lizard {
-    top: calc(50% + 10.9375rem);
     left: calc(50% - 6.25rem);
+    top: calc(50% + 10.9375rem);
   }
 
   #spock {
     left: calc(50% - 9.375rem);
   }
 
-  #desktop-results {
-    height: 24.6875rem;
-    width: 100%;
-    justify-content: space-evenly;
-    margin-top: 2.5rem;
-    position: absolute;
-  }
+  /* ----- Results: player | outcome | house in one row ----- */
 
-  h3 {
-    font-size: 1.5rem;
+  .desktop-results {
+    position: absolute;
+    justify-content: space-evenly;
+    width: 100%;
+    height: 24.6875rem;
+    margin-top: 2.5rem;
   }
 
   .player,
@@ -484,38 +548,32 @@ h2 {
     margin: auto 0;
   }
 
-  #rules-btn {
+  /* ----- Rules: button in the bottom-right, modal as a centred dialog ----- */
+
+  .rules-btn {
     margin: 0 2.5rem auto auto;
   }
 
   #desktop-rules {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    flex-direction: column;
+    align-items: center;
     width: 25rem;
     height: 28.8125rem;
     border-radius: 0.5rem;
-    box-shadow: 0 0.25rem 0.25rem hsl(0, 0%, 0%, 0.25);
     background-color: white;
-    position: absolute;
-    transform: translate(-50%, -50%);
-    top: 50%;
-    left: 50%;
-    flex-direction: column;
-    align-items: center;
+    box-shadow: 0 0.25rem 0.25rem hsl(0, 0%, 0%, 0.25);
   }
 
+  /* Title on the left, close (X) on the right */
   #desktop-rules > div {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: -webkit-fill-available;
+    width: -webkit-fill-available; /* fill the dialog minus the padding */
     padding: 2rem 2rem 1.25rem;
-  }
-
-  h2 {
-    color: var(--clr-dark-text);
-    margin: unset;
-    text-transform: uppercase;
-    font-size: 2rem;
-    font-weight: var(--fw-bold);
-    line-height: 2rem;
   }
 }

@@ -21,21 +21,24 @@
       sizes="32x32"
       href="./assets/images/favicon-32x32.png"
     />
+    <!-- jQuery loads first as a normal script, so it is available as the global $ -->
     <script src="jquery-3.6.4.min.js"></script>
-    <script src="rock-paper-scissors-lizard-spock.js"></script>
+    <!-- Game entry point. ES modules run after the page is parsed and import
+         the rest of the code from ./js -->
+    <script type="module" src="rock-paper-scissors-lizard-spock.js"></script>
     <title>Rock, Paper, Scissors</title>
   </head>
   <body>
     <header>
       <h1>Rock Paper Scissors Lizard Spock</h1>
-      <div id="score">
+      <div class="score">
         <p>Score <span>0</span></p>
       </div>
     </header>
     <main>
       <div id="gestures">
         <svg
-          id="pentagon"
+          class="pentagon"
           xmlns="http://www.w3.org/2000/svg"
           width="329"
           height="313"
@@ -51,7 +54,7 @@
         </svg>
       </div>
 
-      <div id="mobile-results" class="hide">
+      <div class="mobile-results hide">
         <div>
           <div class="player">
             <div class="button">
@@ -70,7 +73,7 @@
         </div>
       </div>
 
-      <div id="desktop-results" class="hide">
+      <div class="desktop-results hide">
         <div class="player">
           <h3>You picked</h3>
           <div class="button">
@@ -896,8 +899,8 @@
           </g>
         </svg>
       </div>
-      <div id="rules-container">
-        <button type="button" id="rules-btn">Rules</button>
+      <div class="rules-container">
+        <button type="button" class="rules-btn">Rules</button>
       </div>
     </main>
     <footer class="attribution">
